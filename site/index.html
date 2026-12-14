@@ -23,21 +23,22 @@
     --heat0: #262626; --heat1: #0c447c; --heat2: #185fa5; --heat3: #378add; --heat4: #85b7eb;
   }
   * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
   body { margin: 0; padding: 12px; background: var(--bg); color: var(--ink);
     font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     font-variant-numeric: tabular-nums; }
   h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--sub); display: flex; justify-content: space-between; gap: 8px; }
   h2 small { font-weight: 400; color: var(--muted); font-size: 12px; }
   .grid { display: grid; gap: 12px; }
-  .kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-  .two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; }
+  .two { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
   .tile { background: var(--tile); border-radius: 8px; padding: 10px 12px; }
   .tile .label { font-size: 12px; color: var(--sub); }
-  .tile .value { font-size: 21px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
+  .tile .value { font-size: 21px; font-weight: 600; margin-top: 2px; }
   .tile .hint { font-size: 12px; color: var(--muted); }
   .tile .hint.warn { color: var(--warn); }
   .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-  .row { display: grid; grid-template-columns: 132px 1fr 56px; align-items: center; gap: 8px; font-size: 12px; margin: 5px 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 132px) minmax(40px, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; margin: 5px 0; }
   .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .num { text-align: right; color: var(--sub); white-space: nowrap; }
   .row.is-low .name { color: var(--sub); }
@@ -50,7 +51,7 @@
   .tag.now { background: var(--accent); color: #fff; }
   .tag.late { background: var(--warn-bg); color: var(--warn); }
   .split { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-  .split > .rows { flex: 1; min-width: 220px; }
+  .split > .rows { flex: 1; min-width: min(220px, 100%); }
   .legend { display: grid; gap: 3px; font-size: 12px; color: var(--sub); }
   .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -135,7 +136,7 @@ function weeks(list, s) {
     const left = w.total - w.done;
     const late = w.no < s.currentWeek && left > 0;
     const tag = now ? '<span class="tag now">이번 주</span>' : late ? `<span class="tag late">밀림 ${left}</span>` : "";
-    return `<div class="row${now ? " is-now" : ""}" style="grid-template-columns:96px 1fr 40px">
+    return `<div class="row${now ? " is-now" : ""}" style="grid-template-columns:minmax(0, 96px) minmax(40px, 1fr) auto">
       <span class="name">${esc(w.name)}${tag}</span>
       <div class="bar"><span style="width:${pct(w.done, w.total)}%"></span><span class="soft" style="width:${pct(w.doing, w.total)}%"></span></div>
       <span class="num">${w.done}/${w.total}</span></div>`;
