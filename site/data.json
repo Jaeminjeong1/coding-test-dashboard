@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-14T11:50:09.713Z",
+  "generatedAt": "2026-12-14T11:51:23.467Z",
   "today": "2026-12-14",
   "summary": {
     "total": 50,
     "done": 0,
     "inProgress": 0,
-    "thisWeek": 1,
-    "totalSolves": 1,
-    "independentRate": 0,
-    "avgMinutes": 40,
+    "thisWeek": 0,
+    "totalSolves": 0,
+    "independentRate": null,
+    "avgMinutes": null,
     "retryDueCount": 0
   },
   "byAlgorithm": [
@@ -16,9 +16,9 @@
       "name": "그래프 탐색",
       "total": 7,
       "done": 0,
-      "attempts": 1,
-      "helped": 1,
-      "helpedRate": 100
+      "attempts": 0,
+      "helped": 0,
+      "helpedRate": null
     },
     {
       "name": "완전탐색·백트래킹",
@@ -125,12 +125,7 @@
       "helpedRate": null
     }
   ],
-  "blockers": [
-    {
-      "name": "접근 떠올리기",
-      "count": 1
-    }
-  ],
+  "blockers": [],
   "retryDue": [],
   "heatmap": [
     {
@@ -555,7 +550,7 @@
     },
     {
       "date": "2026-12-14",
-      "count": 1
+      "count": 0
     }
   ],
   "byPlatform": {
