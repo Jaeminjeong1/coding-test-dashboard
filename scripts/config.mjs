@@ -18,6 +18,7 @@ export const CONFIG = {
     platform: "플랫폼",
     week: "주차",
     status: "진행 상태",
+    nextRetry: "다음 재풀이일", // 자동 기록: 가장 최근 풀이의 재풀이 기준일
     // 풀이 기록
     logProblem: "문제",
     logDate: "풀이 날짜",
@@ -57,5 +58,7 @@ export const CONFIG = {
     status: true,
     // 알고리즘 대시보드의 문제 목록을 문제 은행의 대표 알고리즘과 맞춘다
     algorithmProblems: true,
+    // 문제 은행의 다음 재풀이일을 가장 최근 풀이 기록의 재풀이 기준일로 맞춘다
+    nextRetry: true,
   },
 };

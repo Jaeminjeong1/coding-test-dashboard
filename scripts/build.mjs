@@ -35,6 +35,7 @@ async function main() {
     platform: select(r, P.platform),
     week: select(r, P.week),
     status: select(r, P.status),
+    nextRetry: date(r, P.nextRetry),
   }));
   const byId = new Map(problems.map((p) => [p.id, p]));
 
@@ -70,6 +71,17 @@ async function main() {
         console.log(`진행 상태: ${p.title} ${p.status} → ${want}`);
         if (!DRY) await updatePage(pid, { [P.status]: { status: { name: want } } });
         p.status = want;
+        writes++;
+      }
+    }
+  }
+  if (CONFIG.sync.nextRetry) {
+    for (const [pid, l] of latestByProblem) {
+      const p = byId.get(pid);
+      if (p.nextRetry !== l.retryDate) {
+        console.log(`다음 재풀이일: ${p.title} ${p.nextRetry ?? "없음"} → ${l.retryDate ?? "없음"}`);
+        if (!DRY) await updatePage(pid, { [P.nextRetry]: { date: l.retryDate ? { start: l.retryDate } : null } });
+        p.nextRetry = l.retryDate;
         writes++;
       }
     }
