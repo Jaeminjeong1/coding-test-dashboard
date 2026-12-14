@@ -37,7 +37,10 @@
   .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
   .row { display: grid; grid-template-columns: 112px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; margin: 5px 0; }
   .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row .num { text-align: right; color: var(--sub); }
+  .row .num { text-align: right; color: var(--sub); white-space: nowrap; }
+  .row { grid-template-columns: 132px 1fr 52px; }
+  .row.is-low .name { color: var(--sub); }
+  .low { font-size: 10px; padding: 0 5px; border-radius: 6px; background: var(--tile); color: var(--muted); margin-left: 2px; }
   .bar { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
   .bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
   .bar.warn > span { background: var(--warn); }
@@ -76,7 +79,11 @@ if (params.get("theme")) document.documentElement.dataset.theme = params.get("th
 const only = params.get("only")?.split(",");
 if (only) document.querySelectorAll("section[id]").forEach((s) => { s.hidden = !only.includes(s.id); });
 
-const COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#6a4ce2", "#9a9a9a"];
+// 그룹 순서(중요도)마다 색을 고정한다. 마지막 회색은 "기타" 전용.
+const COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#6a4ce2", "#008a17", "#ec4647", "#0e8fa8", "#a0643c"];
+const OTHER = "#9a9a9a";
+const colorOf = (a) => (a.name === "기타" ? OTHER : COLORS[(a.rank - 1) % COLORS.length]);
+const label = (a) => `${esc(a.name)}${a.lowPriority ? ' <span class="low">낮음</span>' : ""}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
@@ -93,13 +100,10 @@ function kpis(s) {
 
 function donut(algos) {
   const box = document.querySelector("#donut .donut-wrap");
-  const doneAlgos = algos.filter((a) => a.done > 0).sort((a, b) => b.done - a.done);
-  const planned = doneAlgos.length === 0;
-  const src = (planned ? [...algos].sort((a, b) => b.total - a.total) : doneAlgos)
-    .map((a) => ({ name: a.name, v: planned ? a.total : a.done }));
-  const top = src.slice(0, 6);
-  const rest = src.slice(6).reduce((s, a) => s + a.v, 0);
-  if (rest) top.push({ name: "기타", v: rest });
+  const planned = !algos.some((a) => a.done > 0);
+  const top = algos
+    .map((a) => ({ ...a, v: planned ? a.total : a.done }))
+    .filter((a) => a.v > 0); // 중요도 순서 그대로
   const total = top.reduce((s, a) => s + a.v, 0);
   if (!total) { box.innerHTML = `<div class="empty">문제가 없어요.</div>`; return; }
   const R = 52, C = 2 * Math.PI * R;
@@ -107,7 +111,7 @@ function donut(algos) {
   const arcs = top.map((a, i) => {
     const len = (a.v / total) * C;
     const gap = top.length > 1 ? 2 : 0;
-    const el = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${COLORS[i]}" stroke-width="18"
+    const el = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${colorOf(a)}" stroke-width="18"
       stroke-dasharray="${Math.max(len - gap, 0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)">
       <title>${esc(a.name)} ${a.v}개</title></circle>`;
     off += len;
@@ -118,23 +122,23 @@ function donut(algos) {
     : `<text x="70" y="66" text-anchor="middle" font-size="12" fill="var(--sub)">완료</text>
       <text x="70" y="84" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">${total}문제</text>`;
   box.innerHTML = `<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="알고리즘별 문제 분포">${arcs}${center}</svg>
-    <div class="legend">${top.map((a, i) => `<div><span class="sw" style="background:${COLORS[i]}"></span>${esc(a.name)} ${a.v} (${pct(a.v, total)}%)</div>`).join("")}</div>`;
+    <div class="legend">${top.map((a, i) => `<div><span class="sw" style="background:${colorOf(a)}"></span>${label(a)} ${a.v} (${pct(a.v, total)}%)</div>`).join("")}</div>`;
   document.querySelector("#donut h2").textContent = planned ? "계획한 문제의 알고리즘 분포" : "완료한 문제의 알고리즘 분포";
   if (planned) box.insertAdjacentHTML("beforeend", `<div class="empty" style="width:100%">아직 완료한 문제가 없어 계획된 ${total}문제 기준으로 보여요.</div>`);
 }
 
 function progress(algos) {
   document.querySelector("#progress > div").innerHTML = algos.map((a) =>
-    `<div class="row"><span class="name" title="${esc(a.name)}">${esc(a.name)}</span>
+    `<div class="row${a.lowPriority ? " is-low" : ""}"><span class="name" title="${esc(a.members.join(", ") || a.name)}">${a.rank}. ${label(a)}</span>
       <div class="bar"><span style="width:${pct(a.done, a.total)}%"></span></div>
-      <span class="num">${a.done}/${a.total}</span></div>`).join("");
+      <span class="num">${a.total ? `${a.done}/${a.total}` : "문제 없음"}</span></div>`).join("");
 }
 
 function weak(algos, blockers) {
   const box = document.querySelector("#weak > div");
   const tried = algos.filter((a) => a.attempts > 0).sort((a, b) => b.helpedRate - a.helpedRate || b.attempts - a.attempts).slice(0, 6);
   let html = tried.length
-    ? tried.map((a) => `<div class="row"><span class="name" title="${esc(a.name)}">${esc(a.name)}</span>
+    ? tried.map((a) => `<div class="row"><span class="name" title="${esc(a.members.join(", ") || a.name)}">${label(a)}</span>
         <div class="bar warn" title="${a.helpedRate}%"><span style="width:${a.helpedRate}%"></span></div>
         <span class="num" title="도움 받은 풀이 / 전체 풀이">${a.helped}/${a.attempts}</span></div>`).join("")
     : `<div class="empty">풀이 기록에 풀이 결과를 남기면 알고리즘별로 도움을 받은 비율이 쌓여요.</div>`;

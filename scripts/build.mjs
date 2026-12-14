@@ -123,15 +123,20 @@ async function main() {
     .sort((a, b) => a.retryDate.localeCompare(b.retryDate))
     .map((l) => ({ title: l.problem.title, algorithm: l.problem.algorithm, retryDate: l.retryDate }));
 
-  // 알고리즘별 진척과 약점
-  const algoNames = [...new Set(problems.map((p) => p.algorithm).filter(Boolean))];
-  const byAlgorithm = algoNames
-    .map((name) => {
-      const ps = problems.filter((p) => p.algorithm === name);
-      const ls = graded.filter((l) => l.problem.algorithm === name);
+  // 알고리즘 그룹별 진척과 약점 (config 의 중요도 순서 유지)
+  const groupOf = (algo) =>
+    CONFIG.algorithmGroups.find((g) => g.members.includes(algo))?.name ?? CONFIG.otherGroup;
+  const groups = [...CONFIG.algorithmGroups, { name: CONFIG.otherGroup, members: [] }];
+  const byAlgorithm = groups
+    .map((g, i) => {
+      const ps = problems.filter((p) => p.algorithm && groupOf(p.algorithm) === g.name);
+      const ls = graded.filter((l) => l.problem.algorithm && groupOf(l.problem.algorithm) === g.name);
       const helped = ls.filter((l) => needsHelp(l.result)).length;
       return {
-        name,
+        name: g.name,
+        rank: i + 1,
+        lowPriority: Boolean(g.lowPriority),
+        members: [...new Set(ps.map((p) => p.algorithm))],
         total: ps.length,
         done: ps.filter((p) => p.status === CONFIG.doneStatus).length,
         attempts: ls.length,
@@ -139,7 +144,7 @@ async function main() {
         helpedRate: ls.length ? Math.round((helped / ls.length) * 100) : null,
       };
     })
-    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "ko"));
+    .filter((g) => g.name !== CONFIG.otherGroup || g.total > 0);
 
   const blockerCounts = {};
   for (const l of logs) for (const b of l.blockers) blockerCounts[b] = (blockerCounts[b] ?? 0) + 1;

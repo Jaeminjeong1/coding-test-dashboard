@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T11:51:23.467Z",
+  "generatedAt": "2026-12-14T12:07:12.209Z",
   "today": "2026-12-14",
   "summary": {
     "total": 50,
@@ -13,7 +13,23 @@
   },
   "byAlgorithm": [
     {
-      "name": "그래프 탐색",
+      "name": "구현·시뮬레이션",
+      "rank": 1,
+      "lowPriority": false,
+      "members": [],
+      "total": 0,
+      "done": 0,
+      "attempts": 0,
+      "helped": 0,
+      "helpedRate": null
+    },
+    {
+      "name": "DFS/BFS",
+      "rank": 2,
+      "lowPriority": false,
+      "members": [
+        "그래프 탐색"
+      ],
       "total": 7,
       "done": 0,
       "attempts": 0,
@@ -22,6 +38,11 @@
     },
     {
       "name": "완전탐색·백트래킹",
+      "rank": 3,
+      "lowPriority": false,
+      "members": [
+        "완전탐색·백트래킹"
+      ],
       "total": 7,
       "done": 0,
       "attempts": 0,
@@ -29,55 +50,12 @@
       "helpedRate": null
     },
     {
-      "name": "그리디",
-      "total": 6,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
-      "name": "스택·큐",
-      "total": 6,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
-      "name": "동적 계획법",
-      "total": 5,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
-      "name": "힙·우선순위 큐",
-      "total": 5,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
-      "name": "해시",
-      "total": 4,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
-      "name": "슬라이딩 윈도우",
-      "total": 3,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
       "name": "이분 탐색",
+      "rank": 4,
+      "lowPriority": false,
+      "members": [
+        "이분 탐색"
+      ],
       "total": 2,
       "done": 0,
       "attempts": 0,
@@ -85,24 +63,27 @@
       "helpedRate": null
     },
     {
-      "name": "그래프 최단경로·도달성",
-      "total": 1,
+      "name": "자료구조",
+      "rank": 5,
+      "lowPriority": false,
+      "members": [
+        "스택·큐",
+        "힙·우선순위 큐"
+      ],
+      "total": 11,
       "done": 0,
       "attempts": 0,
       "helped": 0,
       "helpedRate": null
     },
     {
-      "name": "누적 합",
-      "total": 1,
-      "done": 0,
-      "attempts": 0,
-      "helped": 0,
-      "helpedRate": null
-    },
-    {
-      "name": "연결 리스트",
-      "total": 1,
+      "name": "해시",
+      "rank": 6,
+      "lowPriority": false,
+      "members": [
+        "해시"
+      ],
+      "total": 4,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -110,6 +91,11 @@
     },
     {
       "name": "정렬",
+      "rank": 7,
+      "lowPriority": false,
+      "members": [
+        "정렬"
+      ],
       "total": 1,
       "done": 0,
       "attempts": 0,
@@ -117,8 +103,55 @@
       "helpedRate": null
     },
     {
-      "name": "트리·분할 정복",
+      "name": "그리디",
+      "rank": 8,
+      "lowPriority": false,
+      "members": [
+        "그리디"
+      ],
+      "total": 6,
+      "done": 0,
+      "attempts": 0,
+      "helped": 0,
+      "helpedRate": null
+    },
+    {
+      "name": "DP",
+      "rank": 9,
+      "lowPriority": false,
+      "members": [
+        "동적 계획법"
+      ],
+      "total": 5,
+      "done": 0,
+      "attempts": 0,
+      "helped": 0,
+      "helpedRate": null
+    },
+    {
+      "name": "최단거리",
+      "rank": 10,
+      "lowPriority": true,
+      "members": [
+        "그래프 최단경로·도달성"
+      ],
       "total": 1,
+      "done": 0,
+      "attempts": 0,
+      "helped": 0,
+      "helpedRate": null
+    },
+    {
+      "name": "기타",
+      "rank": 11,
+      "lowPriority": false,
+      "members": [
+        "트리·분할 정복",
+        "누적 합",
+        "슬라이딩 윈도우",
+        "연결 리스트"
+      ],
+      "total": 6,
       "done": 0,
       "attempts": 0,
       "helped": 0,
