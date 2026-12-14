@@ -30,14 +30,23 @@
   h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--sub); display: flex; justify-content: space-between; gap: 8px; }
   h2 small { font-weight: 400; color: var(--muted); font-size: 12px; }
   .grid { display: grid; gap: 12px; }
-  .kpis { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; }
-  .two { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-  .tile { background: var(--tile); border-radius: 8px; padding: 10px 12px; }
+  main.grid { grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "kpi kpi" "weeks progress" "weak heat"; align-items: stretch; }
+  #kpi { grid-area: kpi; } #weeks { grid-area: weeks; } #progress { grid-area: progress; } #weak { grid-area: weak; } #heat { grid-area: heat; }
+  @media (max-width: 560px) { main.grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kpi" "weeks" "progress" "weak" "heat"; } }
+  body.only main.grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+  body.only main.grid > section { grid-area: auto; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tile { background: var(--tile); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+  .tile.ring { display: flex; align-items: center; gap: 10px; }
   .tile .label { font-size: 12px; color: var(--sub); }
-  .tile .value { font-size: 21px; font-weight: 600; margin-top: 2px; }
+  .tile .value { font-size: 20px; font-weight: 600; margin-top: 2px; }
   .tile .hint { font-size: 12px; color: var(--muted); }
   .tile .hint.warn { color: var(--warn); }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; }
+  .card > div { flex: 1; display: flex; flex-direction: column; }
+  .fill { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
   .row { display: grid; grid-template-columns: minmax(0, 132px) minmax(40px, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; margin: 5px 0; }
   .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .num { text-align: right; color: var(--sub); white-space: nowrap; }
@@ -50,10 +59,6 @@
   .tag { font-size: 11px; padding: 0 5px; border-radius: 6px; background: var(--tile); color: var(--muted); margin-left: 4px; font-weight: 400; }
   .tag.now { background: var(--accent); color: #fff; }
   .tag.late { background: var(--warn-bg); color: var(--warn); }
-  .split { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-  .split > .rows { flex: 1; min-width: min(220px, 100%); }
-  .legend { display: grid; gap: 3px; font-size: 12px; color: var(--sub); }
-  .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--tile); color: var(--sub); }
   .empty { font-size: 12px; color: var(--muted); padding: 4px 0; }
@@ -69,14 +74,10 @@
 <body>
 <main class="grid">
   <section id="kpi" class="grid kpis"></section>
-  <div class="grid two">
-    <section id="weeks" class="card"><h2>주차별 계획</h2><div></div></section>
-    <section id="progress" class="card"><h2>알고리즘별 진척 <small>중요도 순 · 두 분류 문제는 양쪽에 셈</small></h2><div></div></section>
-  </div>
-  <div class="grid two">
-    <section id="weak" class="card"><h2>약점: 도움을 받은 풀이 <small>도움 받은 수 / 푼 수</small></h2><div></div></section>
-    <section id="heat" class="card"><h2>풀이 기록 <small>최근 16주</small></h2><div></div></section>
-  </div>
+  <section id="weeks" class="card"><h2>주차별 계획 <small>완료 · 진행 중</small></h2><div></div></section>
+  <section id="progress" class="card"><h2>알고리즘별 진척 <small>중요도 순 · 두 분류 문제는 양쪽에 셈</small></h2><div></div></section>
+  <section id="weak" class="card"><h2>약점: 도움을 받은 풀이 <small>도움 받은 수 / 푼 수</small></h2><div></div></section>
+  <section id="heat" class="card"><h2>풀이 기록 <small>최근 16주</small></h2><div></div></section>
 </main>
 <footer id="footer"></footer>
 <script>
@@ -86,7 +87,7 @@ if (params.get("theme")) document.documentElement.dataset.theme = params.get("th
 const only = params.get("only")?.split(",");
 if (only) {
   document.querySelectorAll("section[id]").forEach((s) => { s.hidden = !only.includes(s.id); });
-  document.querySelectorAll(".grid.two").forEach((g) => { g.hidden = ![...g.children].some((c) => !c.hidden); });
+  document.body.classList.add("only");
   if (!params.has("footer")) document.getElementById("footer").hidden = !only.includes("heat");
 }
 
@@ -104,30 +105,27 @@ function kpis(s) {
     ["혼자 푼 비율", s.independentRate == null ? "-" : `${s.independentRate}%`, `이번 주 ${s.solvesThisWeek}회 · 누적 ${s.totalSolves}회`],
     ["재풀이 대상", `${s.retryDueCount}문제`, s.avgMinutes == null ? "평균 풀이 시간 -" : `평균 풀이 ${s.avgMinutes}분`],
   ];
-  document.getElementById("kpi").innerHTML = tiles.map(([l, v, h, warn]) =>
-    `<div class="tile"><div class="label">${l}</div><div class="value">${esc(v)}</div><div class="hint${warn ? " warn" : ""}">${esc(h)}</div></div>`).join("");
+  document.getElementById("kpi").innerHTML = tiles.map(([l, v, h, warn], i) =>
+    `<div class="tile${i === 0 ? " ring" : ""}">${i === 0 ? statusRing(s) + "<div>" : ""}<div class="label">${l}</div><div class="value">${esc(v)}</div><div class="hint${warn ? " warn" : ""}">${esc(h)}</div>${i === 0 ? "</div>" : ""}</div>`).join("");
 }
 
-function statusDonut(s) {
+function statusRing(s) {
   const parts = [
     { name: "완료", v: s.done, c: css("--accent") },
     { name: "진행 중", v: s.inProgress, c: css("--accent-soft") },
-    { name: "시작 전", v: s.total - s.done - s.inProgress, c: css("--track") },
   ];
-  const R = 36, C = 2 * Math.PI * R;
+  const R = 20, C = 2 * Math.PI * R;
   let off = 0;
   const arcs = parts.filter((p) => p.v > 0).map((p) => {
     const len = (p.v / s.total) * C;
-    const el = `<circle r="${R}" cx="48" cy="48" fill="none" stroke="${p.c}" stroke-width="14"
-      stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 48 48)"><title>${p.name} ${p.v}</title></circle>`;
+    const el = `<circle r="${R}" cx="26" cy="26" fill="none" stroke="${p.c}" stroke-width="7"
+      stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 26 26)"><title>${p.name} ${p.v}</title></circle>`;
     off += len;
     return el;
   }).join("");
-  return `<div style="display:flex;gap:12px;align-items:center">
-    <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="진행 상태 분포">${arcs}
-      <text x="48" y="45" text-anchor="middle" font-size="12" fill="${css("--sub")}">완료율</text>
-      <text x="48" y="62" text-anchor="middle" font-size="16" font-weight="600" fill="${css("--ink")}">${pct(s.done, s.total)}%</text></svg>
-    <div class="legend">${parts.map((p) => `<div><span class="sw" style="background:${p.c}"></span>${p.name} ${p.v}</div>`).join("")}</div></div>`;
+  return `<svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="완료 ${s.done}, 진행 중 ${s.inProgress}, 시작 전 ${s.total - s.done - s.inProgress}" style="flex:none">
+    <circle r="${R}" cx="26" cy="26" fill="none" stroke="${css("--track")}" stroke-width="7"/>${arcs}
+    <text x="26" y="30" text-anchor="middle" font-size="12" font-weight="600" fill="${css("--ink")}">${pct(s.done, s.total)}%</text></svg>`;
 }
 
 function weeks(list, s) {
@@ -141,14 +139,14 @@ function weeks(list, s) {
       <div class="bar"><span style="width:${pct(w.done, w.total)}%"></span><span class="soft" style="width:${pct(w.doing, w.total)}%"></span></div>
       <span class="num">${w.done}/${w.total}</span></div>`;
   }).join("");
-  document.querySelector("#weeks > div").innerHTML = `<div class="split">${statusDonut(s)}<div class="rows">${rows}</div></div>`;
+  document.querySelector("#weeks > div").innerHTML = `<div class="fill">${rows}</div>`;
 }
 
 function progress(algos) {
-  document.querySelector("#progress > div").innerHTML = algos.map((a) =>
+  document.querySelector("#progress > div").innerHTML = `<div class="fill">` + algos.map((a) =>
     `<div class="row${a.lowPriority ? " is-low" : ""}"><span class="name" title="${esc(a.members.join(", ") || a.name)}">${a.rank}. ${label(a)}</span>
       <div class="bar"><span style="width:${pct(a.done, a.total)}%"></span></div>
-      <span class="num">${a.total ? `${a.done}/${a.total}` : "문제 없음"}</span></div>`).join("");
+      <span class="num">${a.total ? `${a.done}/${a.total}` : "문제 없음"}</span></div>`).join("") + `</div>`;
 }
 
 function weak(algos, blockers) {
