@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-14T12:20:34.913Z",
+  "generatedAt": "2026-12-14T12:21:35.964Z",
   "today": "2026-12-14",
   "summary": {
     "total": 50,
     "done": 0,
-    "inProgress": 1,
+    "inProgress": 0,
     "currentWeek": 1,
     "thisWeekPlan": {
       "name": "1주 차",
       "no": 1,
       "total": 6,
       "done": 0,
-      "doing": 1
+      "doing": 0
     },
     "overdue": 0,
-    "solvesThisWeek": 1,
-    "totalSolves": 1,
-    "independentRate": 0,
-    "avgMinutes": 35,
+    "solvesThisWeek": 0,
+    "totalSolves": 0,
+    "independentRate": null,
+    "avgMinutes": null,
     "retryDueCount": 0
   },
   "weeks": [
@@ -26,7 +26,7 @@
       "no": 1,
       "total": 6,
       "done": 0,
-      "doing": 1
+      "doing": 0
     },
     {
       "name": "2주 차",
@@ -101,9 +101,9 @@
       ],
       "total": 10,
       "done": 0,
-      "attempts": 1,
-      "helped": 1,
-      "helpedRate": 100
+      "attempts": 0,
+      "helped": 0,
+      "helpedRate": null
     },
     {
       "name": "완전탐색·백트래킹",
@@ -227,12 +227,7 @@
       "helpedRate": null
     }
   ],
-  "blockers": [
-    {
-      "name": "접근 떠올리기",
-      "count": 1
-    }
-  ],
+  "blockers": [],
   "retryDue": [],
   "heatmap": [
     {
@@ -657,7 +652,7 @@
     },
     {
       "date": "2026-12-14",
-      "count": 1
+      "count": 0
     }
   ]
 }
