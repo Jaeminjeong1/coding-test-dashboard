@@ -1,0 +1,57 @@
+name: 대시보드 갱신
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 매일 06:00 KST
+    - cron: "0 13 * * *" # 매일 22:00 KST
+  workflow_dispatch: # Actions 탭에서 수동 실행
+  push:
+    branches: [main]
+    paths: ["site/index.html", "scripts/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 노션 데이터 집계
+        run: node scripts/build.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      # 데이터가 바뀐 날만 커밋한다. 커밋이 레포 활동으로 잡혀 예약 실행이 60일 뒤 꺼지는 것을 막는다.
+      - name: 바뀐 데이터 커밋
+        run: |
+          if git diff --quiet -I '"generatedAt"' -I '"today"' -- site/data.json; then
+            echo "데이터 변화 없음"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/data.json
+            git commit -m "data: 노션 데이터 갱신"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
