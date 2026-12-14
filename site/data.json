@@ -1,23 +1,92 @@
 {
-  "generatedAt": "2026-12-14T12:07:12.209Z",
+  "generatedAt": "2026-12-14T12:16:23.669Z",
   "today": "2026-12-14",
   "summary": {
     "total": 50,
     "done": 0,
     "inProgress": 0,
-    "thisWeek": 0,
+    "currentWeek": 1,
+    "thisWeekPlan": {
+      "name": "1주 차",
+      "no": 1,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    "overdue": 0,
+    "solvesThisWeek": 0,
     "totalSolves": 0,
     "independentRate": null,
     "avgMinutes": null,
     "retryDueCount": 0
   },
+  "weeks": [
+    {
+      "name": "1주 차",
+      "no": 1,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "2주 차",
+      "no": 2,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "3주 차",
+      "no": 3,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "4주 차",
+      "no": 4,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "5주 차",
+      "no": 5,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "6주 차",
+      "no": 6,
+      "total": 6,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "7주 차",
+      "no": 7,
+      "total": 7,
+      "done": 0,
+      "doing": 0
+    },
+    {
+      "name": "8주 차",
+      "no": 8,
+      "total": 7,
+      "done": 0,
+      "doing": 0
+    }
+  ],
   "byAlgorithm": [
     {
       "name": "구현·시뮬레이션",
       "rank": 1,
       "lowPriority": false,
-      "members": [],
-      "total": 0,
+      "members": [
+        "구현·시뮬레이션"
+      ],
+      "total": 5,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -30,7 +99,7 @@
       "members": [
         "그래프 탐색"
       ],
-      "total": 7,
+      "total": 10,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -43,7 +112,7 @@
       "members": [
         "완전탐색·백트래킹"
       ],
-      "total": 7,
+      "total": 10,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -70,7 +139,7 @@
         "스택·큐",
         "힙·우선순위 큐"
       ],
-      "total": 11,
+      "total": 13,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -83,7 +152,7 @@
       "members": [
         "해시"
       ],
-      "total": 4,
+      "total": 7,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -96,7 +165,7 @@
       "members": [
         "정렬"
       ],
-      "total": 1,
+      "total": 6,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -109,7 +178,7 @@
       "members": [
         "그리디"
       ],
-      "total": 6,
+      "total": 7,
       "done": 0,
       "attempts": 0,
       "helped": 0,
@@ -584,55 +653,6 @@
     {
       "date": "2026-12-14",
       "count": 0
-    }
-  ],
-  "byPlatform": {
-    "프로그래머스": 50
-  },
-  "byCommonLevel": {
-    "상": 20,
-    "중": 30
-  },
-  "weeks": [
-    {
-      "name": "1주 차",
-      "total": 6,
-      "done": 0
-    },
-    {
-      "name": "2주 차",
-      "total": 6,
-      "done": 0
-    },
-    {
-      "name": "3주 차",
-      "total": 6,
-      "done": 0
-    },
-    {
-      "name": "4주 차",
-      "total": 6,
-      "done": 0
-    },
-    {
-      "name": "5주 차",
-      "total": 6,
-      "done": 0
-    },
-    {
-      "name": "6주 차",
-      "total": 6,
-      "done": 0
-    },
-    {
-      "name": "7주 차",
-      "total": 7,
-      "done": 0
-    },
-    {
-      "name": "8주 차",
-      "total": 7,
-      "done": 0
     }
   ]
 }

@@ -1,79 +1,35 @@
-// 노션 코테 DB를 읽어 site/data.json 으로 집계한다.
+// 노션 코테 DB를 읽어 (1) 진행 상태·문제 목록을 자동 정리하고 (2) site/data.json 으로 집계한다.
 // 공개되는 파일이므로 메모성 텍스트(막힌 이유, 핵심 아이디어, 코드 링크)는 담지 않는다.
 import { writeFile, mkdir } from "node:fs/promises";
 import { CONFIG } from "./config.mjs";
+import { queryAll, updatePage, text, select, multi, num, date, relIds, formulaStr } from "./notion.mjs";
 
-const TOKEN = process.env.NOTION_TOKEN;
-if (!TOKEN) {
-  console.error("NOTION_TOKEN 환경변수가 없습니다.");
-  process.exit(1);
-}
-
-const API = "https://api.notion.com/v1";
-const HEADERS = {
-  Authorization: `Bearer ${TOKEN}`,
-  "Notion-Version": "2025-09-03",
-  "Content-Type": "application/json",
-};
-
-async function queryAll(dataSourceId) {
-  const rows = [];
-  let cursor;
-  do {
-    const res = await fetch(`${API}/data_sources/${dataSourceId}/query`, {
-      method: "POST",
-      headers: HEADERS,
-      body: JSON.stringify({ page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) }),
-    });
-    if (!res.ok) throw new Error(`노션 조회 실패 ${res.status}: ${await res.text()}`);
-    const body = await res.json();
-    rows.push(...body.results);
-    cursor = body.has_more ? body.next_cursor : undefined;
-  } while (cursor);
-  return rows;
-}
-
-// ---- 속성 읽기 도우미 (속성이 없거나 비어 있으면 null) ----
-const prop = (row, name) => row.properties?.[name];
-const text = (row, name) => {
-  const p = prop(row, name);
-  if (!p) return null;
-  const arr = p[p.type];
-  return Array.isArray(arr) ? arr.map((t) => t.plain_text).join("").trim() || null : null;
-};
-const select = (row, name) => {
-  const p = prop(row, name);
-  return p?.[p.type]?.name ?? null; // select, status
-};
-const multi = (row, name) => prop(row, name)?.multi_select?.map((o) => o.name) ?? [];
-const num = (row, name) => prop(row, name)?.number ?? null;
-const date = (row, name) => prop(row, name)?.date?.start?.slice(0, 10) ?? null;
-const relIds = (row, name) => prop(row, name)?.relation?.map((r) => r.id) ?? [];
-const formulaStr = (row, name) => {
-  const f = prop(row, name)?.formula;
-  return f ? (f[f.type] ?? null) : null;
-};
+const P = CONFIG.props;
+const S = CONFIG.statuses;
+const DRY = process.argv.includes("--dry-run"); // 노션에 쓰지 않고 바뀔 내용만 출력
 
 // ---- 한국 시간 기준 날짜 ----
 const KST_MS = 9 * 60 * 60 * 1000;
 const todayKst = () => new Date(Date.now() + KST_MS).toISOString().slice(0, 10);
 const addDays = (iso, d) => new Date(Date.parse(iso) + d * 86400000).toISOString().slice(0, 10);
-const mondayOf = (iso) => {
-  const day = new Date(iso).getUTCDay(); // 0=일
-  return addDays(iso, -((day + 6) % 7));
-};
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const mondayOf = (iso) => addDays(iso, -((new Date(iso).getUTCDay() + 6) % 7));
+const weekNo = (w) => parseInt(w, 10) || 0;
+
+const isIndependent = (r) => CONFIG.independentResults.includes(r);
+const needsHelp = (r) => CONFIG.helpedResults.includes(r);
 
 async function main() {
-  const P = CONFIG.props;
-  const [bankRows, logRows] = await Promise.all([
+  const [bankRows, logRows, algoRows] = await Promise.all([
     queryAll(CONFIG.dataSources.problems),
     queryAll(CONFIG.dataSources.logs),
+    queryAll(CONFIG.dataSources.algorithms),
   ]);
 
   const problems = bankRows.map((r) => ({
     id: r.id,
     title: text(r, P.problemTitle),
-    algorithm: select(r, P.algorithm),
+    algorithms: multi(r, P.algorithm),
     level: select(r, P.level),
     commonLevel: formulaStr(r, P.commonLevel),
     platform: select(r, P.platform),
@@ -82,63 +38,101 @@ async function main() {
   }));
   const byId = new Map(problems.map((p) => [p.id, p]));
 
-  // 문제와 연결되고 풀이 날짜가 있는 기록만 통계에 쓴다 (작성법 예시 행 제외)
+  // 문제와 연결되고 풀이 날짜가 있는 기록만 쓴다 (작성법 예시 행 제외)
   const logs = logRows
     .map((r) => ({
       problem: byId.get(relIds(r, P.logProblem)[0]) ?? null,
       date: date(r, P.logDate),
+      edited: r.last_edited_time,
       result: select(r, P.logResult),
       minutes: num(r, P.logMinutes),
-      retryDate: date(r, P.logRetryDate),
+      retryDate: date(r, P.logRetryBase),
       blockers: multi(r, P.logBlockers),
     }))
     .filter((l) => l.problem && l.date);
 
-  const today = todayKst();
-  const isIndependent = (r) => CONFIG.independentResults.includes(r);
-  const needsHelp = (r) => CONFIG.helpedResults.includes(r);
-
-  // 요약 지표
-  const done = problems.filter((p) => p.status === CONFIG.doneStatus).length;
-  const inProgress = problems.filter((p) => p.status === CONFIG.inProgressStatus).length;
-  const weekStart = mondayOf(today);
-  const thisWeek = logs.filter((l) => l.date >= weekStart && l.date <= today).length;
-  const graded = logs.filter((l) => l.result);
-  const independentRate = graded.length
-    ? Math.round((graded.filter((l) => isIndependent(l.result)).length / graded.length) * 100)
-    : null;
-  const timed = logs.filter((l) => typeof l.minutes === "number");
-  const avgMinutes = timed.length
-    ? Math.round(timed.reduce((s, l) => s + l.minutes, 0) / timed.length)
-    : null;
-
-  // 재풀이: 문제별 가장 최근 기록의 재풀이 예정일이 오늘 이전이면 대상
+  // 문제별 가장 최근 기록 (같은 날이면 나중에 고친 기록)
   const latestByProblem = new Map();
   for (const l of logs) {
     const prev = latestByProblem.get(l.problem.id);
-    if (!prev || l.date > prev.date) latestByProblem.set(l.problem.id, l);
+    if (!prev || l.date > prev.date || (l.date === prev.date && l.edited > prev.edited)) {
+      latestByProblem.set(l.problem.id, l);
+    }
   }
+
+  // ---- 1. 노션 자동 정리 ----
+  let writes = 0;
+  if (CONFIG.sync.status) {
+    for (const [pid, l] of latestByProblem) {
+      const p = byId.get(pid);
+      const want = l.result && isIndependent(l.result) ? S.done : S.doing;
+      if (p.status !== want) {
+        console.log(`진행 상태: ${p.title} ${p.status} → ${want}`);
+        if (!DRY) await updatePage(pid, { [P.status]: { status: { name: want } } });
+        p.status = want;
+        writes++;
+      }
+    }
+  }
+  if (CONFIG.sync.algorithmProblems) {
+    for (const a of algoRows) {
+      const name = text(a, P.algoTitle);
+      const want = problems.filter((p) => p.algorithms.includes(name)).map((p) => p.id);
+      const have = relIds(a, P.algoProblems);
+      const same = want.length === have.length && want.every((id) => have.includes(id));
+      if (!same) {
+        console.log(`문제 목록: ${name} ${have.length}개 → ${want.length}개`);
+        if (!DRY) await updatePage(a.id, { [P.algoProblems]: { relation: want.map((id) => ({ id })) } });
+        writes++;
+      }
+    }
+  }
+
+  // ---- 2. 집계 ----
+  const today = todayKst();
+  const isDone = (p) => p.status === S.done;
+  const graded = logs.filter((l) => l.result);
+
+  // 주차별 계획
+  const currentWeek = Math.floor(daysBetween(CONFIG.planStartDate, today) / 7) + 1;
+  const weeks = [...new Set(problems.map((p) => p.week).filter(Boolean))]
+    .sort((a, b) => weekNo(a) - weekNo(b))
+    .map((w) => {
+      const ps = problems.filter((p) => p.week === w);
+      return {
+        name: w,
+        no: weekNo(w),
+        total: ps.length,
+        done: ps.filter(isDone).length,
+        doing: ps.filter((p) => p.status === S.doing).length,
+      };
+    });
+  const thisWeekPlan = weeks.find((w) => w.no === currentWeek) ?? null;
+  const overdue = problems.filter((p) => weekNo(p.week) < currentWeek && !isDone(p)).length;
+
+  // 재풀이: 문제별 가장 최근 기록의 재풀이 기준일이 오늘 이전이면 대상
   const retryDue = [...latestByProblem.values()]
     .filter((l) => l.retryDate && l.retryDate <= today)
     .sort((a, b) => a.retryDate.localeCompare(b.retryDate))
-    .map((l) => ({ title: l.problem.title, algorithm: l.problem.algorithm, retryDate: l.retryDate }));
+    .map((l) => ({ title: l.problem.title, retryDate: l.retryDate, result: l.result }));
 
-  // 알고리즘 그룹별 진척과 약점 (config 의 중요도 순서 유지)
+  // 알고리즘 그룹 (한 문제가 두 그룹에 속하면 양쪽에 모두 센다)
   const groupOf = (algo) =>
     CONFIG.algorithmGroups.find((g) => g.members.includes(algo))?.name ?? CONFIG.otherGroup;
+  const groupsOf = (p) => [...new Set(p.algorithms.map(groupOf))];
   const groups = [...CONFIG.algorithmGroups, { name: CONFIG.otherGroup, members: [] }];
   const byAlgorithm = groups
     .map((g, i) => {
-      const ps = problems.filter((p) => p.algorithm && groupOf(p.algorithm) === g.name);
-      const ls = graded.filter((l) => l.problem.algorithm && groupOf(l.problem.algorithm) === g.name);
+      const ps = problems.filter((p) => groupsOf(p).includes(g.name));
+      const ls = graded.filter((l) => groupsOf(l.problem).includes(g.name));
       const helped = ls.filter((l) => needsHelp(l.result)).length;
       return {
         name: g.name,
         rank: i + 1,
         lowPriority: Boolean(g.lowPriority),
-        members: [...new Set(ps.map((p) => p.algorithm))],
+        members: [...new Set(ps.flatMap((p) => p.algorithms).filter((a) => groupOf(a) === g.name))],
         total: ps.length,
-        done: ps.filter((p) => p.status === CONFIG.doneStatus).length,
+        done: ps.filter(isDone).length,
         attempts: ls.length,
         helped,
         helpedRate: ls.length ? Math.round((helped / ls.length) * 100) : null,
@@ -159,44 +153,38 @@ async function main() {
   const heatmap = [];
   for (let d = start; d <= today; d = addDays(d, 1)) heatmap.push({ date: d, count: perDay[d] ?? 0 });
 
-  const countBy = (key) => {
-    const out = {};
-    for (const p of problems) if (p[key]) out[p[key]] = (out[p[key]] ?? 0) + 1;
-    return out;
-  };
-  const weeks = [...new Set(problems.map((p) => p.week).filter(Boolean))]
-    .sort((a, b) => parseInt(a) - parseInt(b))
-    .map((w) => {
-      const ps = problems.filter((p) => p.week === w);
-      return { name: w, total: ps.length, done: ps.filter((p) => p.status === CONFIG.doneStatus).length };
-    });
-
+  const weekStart = mondayOf(today);
+  const timed = logs.filter((l) => typeof l.minutes === "number");
   const data = {
     generatedAt: new Date().toISOString(),
     today,
     summary: {
       total: problems.length,
-      done,
-      inProgress,
-      thisWeek,
+      done: problems.filter(isDone).length,
+      inProgress: problems.filter((p) => p.status === S.doing).length,
+      currentWeek,
+      thisWeekPlan,
+      overdue,
+      solvesThisWeek: logs.filter((l) => l.date >= weekStart && l.date <= today).length,
       totalSolves: logs.length,
-      independentRate,
-      avgMinutes,
+      independentRate: graded.length
+        ? Math.round((graded.filter((l) => isIndependent(l.result)).length / graded.length) * 100)
+        : null,
+      avgMinutes: timed.length ? Math.round(timed.reduce((s, l) => s + l.minutes, 0) / timed.length) : null,
       retryDueCount: retryDue.length,
     },
+    weeks,
     byAlgorithm,
     blockers,
     retryDue: retryDue.slice(0, 5),
     heatmap,
-    byPlatform: countBy("platform"),
-    byCommonLevel: countBy("commonLevel"),
-    weeks,
   };
 
   await mkdir(new URL("../site/", import.meta.url), { recursive: true });
   await writeFile(new URL("../site/data.json", import.meta.url), JSON.stringify(data, null, 2) + "\n");
   console.log(
-    `data.json 생성: 문제 ${problems.length}개, 풀이 기록 ${logs.length}건, 완료 ${done}개 (기준일 ${today})`,
+    `data.json 생성: 문제 ${problems.length}개, 풀이 기록 ${logs.length}건, 완료 ${data.summary.done}개, ` +
+      `${currentWeek}주 차, 노션 정리 ${writes}건${DRY ? "(미적용)" : ""} (기준일 ${today})`,
   );
 }
 
