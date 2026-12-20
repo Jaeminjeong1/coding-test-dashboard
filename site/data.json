@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-19T18:09:03.647Z",
-  "today": "2026-12-20",
+  "generatedAt": "2026-12-20T15:05:11.530Z",
+  "today": "2026-12-21",
   "summary": {
     "total": 50,
     "done": 0,
     "inProgress": 0,
-    "currentWeek": 1,
+    "currentWeek": 2,
     "thisWeekPlan": {
-      "name": "1주 차",
-      "no": 1,
+      "name": "2주 차",
+      "no": 2,
       "total": 6,
       "done": 0,
       "doing": 0
     },
-    "overdue": 0,
+    "overdue": 6,
     "solvesThisWeek": 0,
     "totalSolves": 0,
     "independentRate": null,
@@ -230,34 +230,6 @@
   "blockers": [],
   "retryDue": [],
   "heatmap": [
-    {
-      "date": "2026-08-31",
-      "count": 0
-    },
-    {
-      "date": "2026-09-01",
-      "count": 0
-    },
-    {
-      "date": "2026-09-02",
-      "count": 0
-    },
-    {
-      "date": "2026-09-03",
-      "count": 0
-    },
-    {
-      "date": "2026-09-04",
-      "count": 0
-    },
-    {
-      "date": "2026-09-05",
-      "count": 0
-    },
-    {
-      "date": "2026-09-06",
-      "count": 0
-    },
     {
       "date": "2026-09-07",
       "count": 0
@@ -676,6 +648,10 @@
     },
     {
       "date": "2026-12-20",
+      "count": 0
+    },
+    {
+      "date": "2026-12-21",
       "count": 0
     }
   ]
