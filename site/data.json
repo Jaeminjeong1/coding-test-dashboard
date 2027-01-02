@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T17:08:51.084Z",
+  "generatedAt": "2027-01-02T10:57:23.546Z",
   "today": "2027-01-02",
   "summary": {
     "total": 50,
-    "done": 0,
+    "done": 1,
     "inProgress": 0,
     "currentWeek": 3,
     "thisWeekPlan": {
@@ -13,7 +13,7 @@
       "done": 0,
       "doing": 0
     },
-    "overdue": 12,
+    "overdue": 11,
     "solvesThisWeek": 0,
     "totalSolves": 0,
     "independentRate": null,
@@ -25,7 +25,7 @@
       "name": "1주 차",
       "no": 1,
       "total": 6,
-      "done": 0,
+      "done": 1,
       "doing": 0
     },
     {
@@ -100,7 +100,7 @@
         "그래프 탐색"
       ],
       "total": 10,
-      "done": 0,
+      "done": 1,
       "attempts": 0,
       "helped": 0,
       "helpedRate": null
